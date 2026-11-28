@@ -24,8 +24,8 @@ local function remote(name, unreliable)
 	r.Parent = remotes
 	return r
 end
-local StateEv = remote("State", true) -- client -> server: own fighter state, 30Hz
-local SnapEv = remote("Snapshot", true) -- server -> clients: every fighter, 30Hz
+local StateEv = remote("State", true) -- client -> server: own fighter state, 60Hz
+local SnapEv = remote("Snapshot", true) -- server -> clients: every fighter, 60Hz
 local HitEv = remote("Hit") -- client -> server: hit claim; server -> victim: launch
 local FxEv = remote("Fx") -- server -> clients: hit / shield / ko effects
 local KoEv = remote("KO") -- client -> server: I got KO'd
@@ -311,12 +311,10 @@ RunService.Heartbeat:Connect(function(dt)
 				syncSim(r)
 			end
 		end
-		if frame % 2 == 0 then
-			local list = {}
-			for id, r in fighters do
-				table.insert(list, { id, r.x, r.y, r.f, r.s, r.m, r.mf, r.percent, r.i })
-			end
-			SnapEv:FireAllClients(frame, list)
+		local list = {}
+		for id, r in fighters do
+			table.insert(list, { id, r.x, r.y, r.f, r.s, r.m, r.mf, r.percent, r.i })
 		end
+		SnapEv:FireAllClients(frame, list)
 	end
 end)

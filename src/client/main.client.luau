@@ -243,10 +243,8 @@ RunService:BindToRenderStep("Fighter", Enum.RenderPriority.Camera.Value + 1, fun
 		end
 		consumeBuffer(inp)
 		detectHits()
-		if frame % 2 == 0 then
-			R.State:FireServer({ x = me.x, y = me.y, f = me.facing, s = me.state, m = me.move or "",
-				mf = me.mframe, i = me.intangible > 0 })
-		end
+		R.State:FireServer({ x = me.x, y = me.y, f = me.facing, s = me.state, m = me.move or "",
+			mf = me.mframe, i = me.intangible > 0 })
 	end
 
 	local now = os.clock()
