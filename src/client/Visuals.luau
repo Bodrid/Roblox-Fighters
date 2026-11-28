@@ -15,20 +15,58 @@ Visuals.COLORS = {
 	Color3.fromRGB(255, 150, 60), Color3.fromRGB(190, 190, 190),
 }
 
+-- Poses: Motor6D name -> {x, y, z} degrees (x swings a limb forward, knees bend at negative x) plus `drop`,
+-- studs the body sinks so bent legs stay on the floor. Joints a pose leaves out keep the base pose.
 local POSES = {
-	idle = { RightShoulder = { 35, 0, 10 }, RightElbow = { 80, 0, 0 }, LeftShoulder = { 50, 0, -10 }, LeftElbow = { 80, 0, 0 },
-		RightHip = { -15, 0, 0 }, LeftHip = { 25, 0, 0 }, LeftKnee = { -25, 0, 0 }, RightKnee = { -10, 0, 0 } },
-	air = { RightHip = { 45, 0, 0 }, RightKnee = { -70, 0, 0 }, LeftHip = { 10, 0, 0 }, LeftKnee = { -30, 0, 0 },
-		RightShoulder = { 0, 0, 35 }, LeftShoulder = { 0, 0, -35 } },
-	crouch = { RightHip = { 50, 0, 0 }, LeftHip = { 50, 0, 0 }, RightKnee = { -80, 0, 0 }, LeftKnee = { -80, 0, 0 },
-		Waist = { -20, 0, 0 }, RightShoulder = { 30, 0, 0 }, LeftShoulder = { 30, 0, 0 } },
-	hitstun = { Root = { 25, 0, 0 }, Waist = { 20, 0, 0 }, RightShoulder = { 0, 0, 120 }, LeftShoulder = { 0, 0, -120 },
-		RightHip = { 30, 0, 0 }, LeftHip = { -20, 0, 0 } },
-	helpless = { Root = { -15, 0, 0 }, RightShoulder = { 0, 0, 60 }, LeftShoulder = { 0, 0, -60 }, RightKnee = { -40, 0, 0 } },
-	ledge = { RightShoulder = { 170, 0, 0 }, LeftShoulder = { 170, 0, 0 }, RightHip = { 20, 0, 0 }, LeftKnee = { -30, 0, 0 } },
+	idle = { drop = 0.3, Waist = { -5, 15, 0 }, RightShoulder = { 40, 0, 15 }, RightElbow = { 85, 0, 0 },
+		LeftShoulder = { 55, 0, -10 }, LeftElbow = { 90, 0, 0 }, RightHip = { -15, 0, 0 }, RightKnee = { -20, 0, 0 },
+		LeftHip = { 30, 0, 0 }, LeftKnee = { -35, 0, 0 } },
+	crouch = { drop = 1, Waist = { -25, 0, 0 }, RightShoulder = { 30, 0, 15 }, LeftShoulder = { 30, 0, -15 },
+		RightElbow = { 40, 0, 0 }, LeftElbow = { 40, 0, 0 }, RightHip = { 55, 0, 0 }, LeftHip = { 55, 0, 0 },
+		RightKnee = { -90, 0, 0 }, LeftKnee = { -90, 0, 0 } },
+	shield = { drop = 0.6, Waist = { -15, 0, 0 }, RightShoulder = { 60, 0, 20 }, LeftShoulder = { 60, 0, -20 },
+		RightElbow = { 100, 0, 0 }, LeftElbow = { 100, 0, 0 }, RightHip = { 35, 0, 0 }, LeftHip = { 35, 0, 0 },
+		RightKnee = { -60, 0, 0 }, LeftKnee = { -60, 0, 0 } },
+	rise = { Waist = { -10, 0, 0 }, RightShoulder = { 20, 0, 40 }, LeftShoulder = { 20, 0, -40 },
+		RightHip = { 60, 0, 0 }, RightKnee = { -90, 0, 0 }, LeftHip = { 30, 0, 0 }, LeftKnee = { -60, 0, 0 } },
+	fall = { RightShoulder = { 30, 0, 60 }, LeftShoulder = { 30, 0, -60 }, RightElbow = { 30, 0, 0 }, LeftElbow = { 30, 0, 0 },
+		RightHip = { 20, 0, 0 }, RightKnee = { -30, 0, 0 }, LeftHip = { -10, 0, 0 }, LeftKnee = { -15, 0, 0 } },
+	tuck = { Waist = { -40, 0, 0 }, RightShoulder = { 60, 0, 0 }, LeftShoulder = { 60, 0, 0 }, RightElbow = { 90, 0, 0 },
+		LeftElbow = { 90, 0, 0 }, RightHip = { 100, 0, 0 }, LeftHip = { 100, 0, 0 }, RightKnee = { -130, 0, 0 },
+		LeftKnee = { -130, 0, 0 } },
+	spotdodge = { drop = 0.3, Root = { 20, 0, 0 }, Waist = { 20, 0, 0 }, RightShoulder = { -30, 0, 20 },
+		LeftShoulder = { -30, 0, -20 }, RightHip = { -10, 0, 0 }, LeftKnee = { -30, 0, 0 } },
+	hitstun = { Root = { 25, 0, 0 }, Waist = { 25, 0, 0 }, Neck = { 20, 0, 0 }, RightShoulder = { -20, 0, 130 },
+		LeftShoulder = { -20, 0, -130 }, RightHip = { 40, 0, 0 }, LeftHip = { -30, 0, 0 }, RightKnee = { -40, 0, 0 },
+		LeftKnee = { -40, 0, 0 } },
+	helpless = { Root = { -10, 0, 0 }, Neck = { -15, 0, 0 }, RightShoulder = { 0, 0, 50 }, LeftShoulder = { 0, 0, -50 },
+		RightKnee = { -50, 0, 0 }, LeftKnee = { -50, 0, 0 } },
+	ledge = { Waist = { -10, 0, 0 }, RightShoulder = { 175, 0, 5 }, LeftShoulder = { 175, 0, -5 }, RightElbow = { 10, 0, 0 },
+		LeftElbow = { 10, 0, 0 }, RightHip = { 15, 0, 0 }, RightKnee = { -40, 0, 0 }, LeftKnee = { -20, 0, 0 } },
+	holding = { drop = 0.3, Waist = { -10, 0, 0 }, RightShoulder = { 85, 0, 10 }, LeftShoulder = { 85, 0, -10 },
+		RightElbow = { 25, 0, 0 }, LeftElbow = { 25, 0, 0 }, LeftHip = { 30, 0, 0 }, LeftKnee = { -30, 0, 0 } },
 }
-POSES.holding = { RightShoulder = { 90, 0, 0 }, LeftShoulder = { 90, 0, 0 }, RightElbow = { 30, 0, 0 }, LeftElbow = { 30, 0, 0 } }
-local POSE_OF = { grabbed = "hitstun", jumpsquat = "crouch", landing = "crouch", shield = "crouch", spotdodge = "crouch", roll = "crouch", airdodge = "air" }
+local POSE_OF = { jumpsquat = "crouch", landing = "crouch", roll = "tuck", airdodge = "tuck" }
+
+local function ease(t) -- ease-out cubic, clamped
+	t = math.clamp(t, 0, 1)
+	return 1 - (1 - t) ^ 3
+end
+
+-- `base` with `over`'s joints blended in by k; k < 0 pulls the opposite way (anticipation)
+local function overlay(base, over, k)
+	local out = table.clone(base)
+	for j, o in over do
+		local b = base[j]
+		if type(o) == "number" then
+			out[j] = (b or 0) + (o - (b or 0)) * k
+		else
+			b = b or { 0, 0, 0 }
+			out[j] = { b[1] + (o[1] - b[1]) * k, b[2] + (o[2] - b[2]) * k, b[3] + (o[3] - b[3]) * k }
+		end
+	end
+	return out
+end
 
 local fx = Instance.new("Folder")
 fx.Name = "Fx"
@@ -92,15 +130,66 @@ function Visuals.info(id)
 	return e.model:GetAttribute("DisplayName") or id, e.color, e.model:GetAttribute("Slot") or 99
 end
 
-local function applyPose(e, pose, w, extraRoot)
+-- Joints ease toward the target pose every frame, so every state change blends instead of snapping.
+local function applyPose(e, pose, extraRoot, rate, dt)
+	local alpha = 1 - math.exp(-rate * dt)
 	for name, joint in e.joints do
 		local p = pose[name]
-		local cf = p and CFrame.Angles(math.rad(p[1]) * w, math.rad(p[2]) * w, math.rad(p[3]) * w) or CFrame.identity
-		if name == "Root" and extraRoot then
-			cf = extraRoot * cf
+		local cf = p and CFrame.Angles(math.rad(p[1]), math.rad(p[2]), math.rad(p[3])) or CFrame.identity
+		if name == "Root" then
+			cf = CFrame.new(0, -(pose.drop or 0), 0) * (extraRoot or CFrame.identity) * cf
 		end
-		joint.Transform = cf
+		joint.Transform = joint.Transform:Lerp(cf, alpha)
 	end
+end
+
+local function choosePose(e, s, t, now, vx, vy, dt)
+	local m = s.state == "attack" and s.move and Moves[s.move]
+	if m then
+		-- wind up opposite the strike, snap into it on the first active frame, ease back out
+		local a, b, mf = m.hitboxes[1].start, m.hitboxes[#m.hitboxes].stop, s.mframe
+		local k
+		if mf < a then
+			local u = mf / a
+			k = u < 0.6 and -0.4 * ease(u / 0.6) or -0.4 + 1.4 * ease((u - 0.6) / 0.4)
+		elseif mf <= b then
+			k = 1
+		else
+			k = 1 - ease((mf - b) / math.max(m.frames - b, 1))
+		end
+		local spin = m.spin and mf >= a and mf <= b and CFrame.Angles(0, (mf - a) * m.spin, 0)
+		return overlay(m.landingLag and POSES.fall or POSES.idle, m.pose, k), spin or nil, 45
+	elseif s.state == "idle" and math.abs(vx) > 4 then
+		-- run cycle tied to distance travelled, with body bob and arm pump
+		e.phase = (e.phase or 0) + math.abs(vx) * dt * 0.6
+		local c, sn = math.sin(e.phase), math.cos(e.phase)
+		return {
+			drop = 0.1 + 0.3 * math.abs(c), Root = { -12, 0, 0 }, Waist = { -8, c * 12, 0 },
+			RightHip = { c * 55, 0, 0 }, LeftHip = { -c * 55, 0, 0 },
+			RightKnee = { -10 - 75 * math.max(0, sn), 0, 0 }, LeftKnee = { -10 - 75 * math.max(0, -sn), 0, 0 },
+			RightShoulder = { -c * 50, 0, 10 }, LeftShoulder = { c * 50, 0, -10 },
+			RightElbow = { 70, 0, 0 }, LeftElbow = { 70, 0, 0 },
+		}, nil, 30
+	elseif s.state == "idle" then
+		local b = math.sin(now * 2.5) -- breathing
+		return overlay(POSES.idle, { drop = 0.3 + 0.05 * b, Waist = { -5 + b * 3, 15, 0 },
+			RightShoulder = { 40 + b * 4, 0, 15 }, LeftShoulder = { 55 + b * 4, 0, -10 } }, 1), nil, 18
+	elseif s.state == "air" then
+		return overlay(POSES.fall, POSES.rise, ease((vy + 10) / 40)), nil, 14
+	elseif s.state == "hitstun" then
+		local speed = math.sqrt(vx * vx + vy * vy)
+		if speed > 35 then -- tumble on strong launches
+			e.spin = (e.spin or 0) + speed * dt * 0.12
+			return POSES.hitstun, CFrame.Angles(-e.spin, 0, 0), 30
+		end
+		return POSES.hitstun, nil, 30
+	elseif s.state == "grabbed" then
+		local w = math.sin(now * 20) * 25 -- struggle
+		return overlay(POSES.hitstun, { RightShoulder = { -20, 0, 130 + w }, LeftShoulder = { -20, 0, -130 + w } }, 1), nil, 30
+	elseif s.state == "roll" then
+		return POSES.tuck, CFrame.Angles(-t * 16, 0, 0), 30
+	end
+	return POSES[POSE_OF[s.state] or s.state] or POSES.idle, nil, 20
 end
 
 -- s: fighter-like table {x, y, facing, state, move, mframe, intangible}
@@ -112,39 +201,27 @@ function Visuals.render(id, s, now, dt)
 	if s.state ~= e.state then
 		e.state, e.t0 = s.state, now
 	end
-	local t = now - e.t0
-	local speed = (s.x - (e.lastX or s.x)) / math.max(dt, 1e-3)
-	e.lastX = s.x
+	local vx = (s.x - (e.lastX or s.x)) / math.max(dt, 1e-3)
+	local vy = (s.y - (e.lastY or s.y)) / math.max(dt, 1e-3)
+	e.lastX, e.lastY = s.x, s.y
+	if math.abs(vx) + math.abs(vy) > 300 then
+		vx, vy = 0, 0 -- teleports (respawn, ledge getup)
+	end
 	local dead = s.state == "dead"
 
+	-- turn through the camera instead of snapping; the slight +z keeps a 2.5D three-quarter view
+	e.face = (e.face or s.facing) + (s.facing - (e.face or s.facing)) * math.min(1, dt * 18)
 	local pos = dead and Vector3.new(0, -400, 0) or Vector3.new(s.x, s.y + e.hip, 0)
-	-- turned slightly toward the camera, like a 2.5D fighter
-	e.root.CFrame = CFrame.lookAt(pos, pos + Vector3.new(s.facing, 0, 0.35))
+	e.root.CFrame = CFrame.lookAt(pos, pos + Vector3.new(e.face, 0, 0.35))
 
-	local pose, w, extraRoot = nil, 1, nil
-	if s.state == "attack" and s.move and Moves[s.move] then
-		local m = Moves[s.move]
-		local a, b = m.hitboxes[1].start, m.hitboxes[#m.hitboxes].stop
-		local mf = s.mframe
-		pose = m.pose
-		w = mf < a and mf / a or mf <= b and 1 or math.max(0, 1 - (mf - b) / math.max(m.frames - b, 1))
-	elseif s.state == "idle" and math.abs(speed) > 4 then
-		local c = math.sin(now * 14) * 45
-		pose = { RightHip = { c, 0, 0 }, LeftHip = { -c, 0, 0 }, RightKnee = { -math.abs(c), 0, 0 }, LeftKnee = { -math.abs(c), 0, 0 },
-			RightShoulder = { -c, 0, 0 }, LeftShoulder = { c, 0, 0 }, Waist = { -15, 0, 0 } }
-	else
-		pose = POSES[POSE_OF[s.state] or s.state] or POSES.idle
-		if s.state == "roll" or s.state == "spotdodge" then
-			extraRoot = CFrame.Angles(-t * 16, 0, 0)
-		end
-	end
-	applyPose(e, pose, w, extraRoot)
+	local pose, extraRoot, rate = choosePose(e, s, now - e.t0, now, vx, vy, dt)
+	applyPose(e, pose, extraRoot, rate, dt)
 
 	local hb = not dead and Fighter.hitboxes(s)[1]
 	if hb then
 		e.hit.Size = Vector3.one * hb.r * 2
 		e.hit.CFrame = CFrame.new(hb.x, hb.y, 0)
-		e.hit.Transparency = 0.55
+		e.hit.Transparency = 0.65
 	else
 		e.hit.Transparency = 1
 	end
@@ -166,6 +243,18 @@ function Visuals.render(id, s, now, dt)
 end
 
 local shake = 0
+
+function Visuals.flash(id) -- white hit flash
+	local e = getEntry(id)
+	if not e then
+		return
+	end
+	local h = Instance.new("Highlight")
+	h.FillColor, h.FillTransparency, h.OutlineTransparency = Color3.new(1, 1, 1), 0.1, 1
+	h.Parent = e.model
+	TweenService:Create(h, TweenInfo.new(0.2), { FillTransparency = 1 }):Play()
+	task.delay(0.25, h.Destroy, h)
+end
 
 function Visuals.spark(x, y, kb, color)
 	local p = newPart(Enum.PartType.Ball, color, 0.1)

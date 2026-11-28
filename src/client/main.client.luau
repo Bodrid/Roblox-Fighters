@@ -189,6 +189,7 @@ R.Fx.OnClientEvent:Connect(function(kind, victimId, attackerId, x, y, kb, hits, 
 	if kind == "hit" then
 		percents[victimId] = percent
 		Visuals.spark(x, y, kb, color)
+		Visuals.flash(victimId)
 		if hits >= 2 then
 			Hud.combo(hits, comboDmg, color)
 		end

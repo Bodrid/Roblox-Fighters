@@ -61,10 +61,11 @@ local function buildStage(name)
 	end
 	for _, b in s.solids do
 		local w, cx = b.x2 - b.x1, (b.x1 + b.x2) / 2
-		block(Vector3.new(w, b.y2 - b.y1, 16), Vector3.new(cx, (b.y1 + b.y2) / 2, 0), th.main)
+		-- the main block stops under the top slab and the underside overlaps it: no shared faces, so no z-fighting
+		block(Vector3.new(w, b.y2 - b.y1 - 0.4, 16), Vector3.new(cx, (b.y1 + b.y2 - 0.4) / 2, 0), th.main)
 		block(Vector3.new(w, 0.4, 16.2), Vector3.new(cx, b.y2 - 0.2, 0), th.top)
 		block(Vector3.new(w + 0.4, 0.35, 0.35), Vector3.new(cx, b.y2 - 0.15, 8.2), th.trim, Enum.Material.Neon)
-		block(Vector3.new(w * 0.6, 10, 12), Vector3.new(cx, b.y1 - 5, 0), th.main)
+		block(Vector3.new(w * 0.6, 10, 12), Vector3.new(cx, b.y1 - 4.8, 0), th.main)
 		block(Vector3.new(w * 0.6, 0.3, 0.3), Vector3.new(cx, b.y1 - 0.4, 6.2), th.trim, Enum.Material.Neon)
 	end
 	for _, p in s.platforms do
