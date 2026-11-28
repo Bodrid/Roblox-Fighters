@@ -17,7 +17,8 @@ Open `RobloxFighters.rbxlx` in Studio and press Play. To edit live instead, run 
 the Rojo Studio plugin to an empty baseplate. Studio prints `[Fighter tests] all passed` in Output
 on Play.
 
-A training dummy is always on stage. Press **M** (or the top-right button) to switch stages:
+A training dummy (the tan fighter) is always on stage; press **R** to put it back at 0%. Press **M** (or the
+top-right button) to switch stages, and **H** to hide the controls panel on the left:
 
 - **The Void**: one flat stage, no platforms (Final Destination-style)
 - **Sky Arena**: main stage with three soft platforms (Battlefield-style)

@@ -16,7 +16,7 @@ local Hud = require(script.Parent.Hud)
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, name in { "State", "Snapshot", "Hit", "Fx", "KO", "Stage" } do
+for _, name in { "State", "Snapshot", "Hit", "Fx", "KO", "Stage", "Reset" } do
 	R[name] = remotes:WaitForChild(name)
 end
 
@@ -49,8 +49,14 @@ local function switchStage()
 end
 Hud.stageButton.Activated:Connect(switchStage)
 UIS.InputBegan:Connect(function(input, processed)
-	if not processed and input.KeyCode == Enum.KeyCode.M then
+	if processed then
+		return
+	elseif input.KeyCode == Enum.KeyCode.M then
 		switchStage()
+	elseif input.KeyCode == Enum.KeyCode.R then
+		R.Reset:FireServer()
+	elseif input.KeyCode == Enum.KeyCode.H then
+		Hud.toggleControls()
 	end
 end)
 

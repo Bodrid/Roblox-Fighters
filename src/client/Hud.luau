@@ -52,16 +52,60 @@ stageBtn.TextSize = 16
 stageBtn.Parent = gui
 Instance.new("UICorner").Parent = stageBtn
 
-label(gui, {
-	Position = UDim2.new(0, 16, 0, 16), Size = UDim2.new(0, 420, 0, 150), Font = Enum.Font.GothamMedium, TextSize = 13,
-	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextTransparency = 0.25,
-	Text = "A/D move · W/S aim · S tap: fast fall / drop through\n"
-		.. "Space jump (tap = short hop) · J attack · K special (W+K recovers)\n"
-		.. "L smash attack · Shift shield, air dodge (+S spot dodge, +A/D roll)\n"
-		.. "Shift+J grab, then a direction (or J) to throw\n"
-		.. "Shield just before landing an aerial = L-cancel · M switch stage\n"
-		.. "Gamepad: stick, A/Y jump, X attack, B special, right stick smash, bumpers shield",
+-- Controls panel on the left side (H toggles it)
+local CONTROLS = {
+	"<b>MOVEMENT</b>",
+	"<b>A / D</b>  run      <b>W / S</b>  aim up / down",
+	"<b>Space</b>  jump (tap = short hop, hold = full hop)",
+	"<b>Space</b> in the air  double jump",
+	"<b>tap S</b> in the air  fast fall",
+	"<b>tap S</b> on a platform  drop through",
+	"",
+	"<b>ATTACKS</b>  (hold a direction while pressing)",
+	"<b>J</b>  jab    <b>A/D+J</b>  forward tilt",
+	"<b>W+J</b>  up tilt    <b>S+J</b>  down tilt",
+	"<b>J</b> in the air  neutral / forward / back / up / down air",
+	"<b>L</b> + direction  forward / up / down smash",
+	"<b>K</b>  palm blast    <b>A/D+K</b>  dash punch",
+	"<b>W+K</b>  rising recovery (then helpless)",
+	"<b>S+K</b>  meteor stomp (spikes in the air)",
+	"",
+	"<b>DEFENSE</b>",
+	"<b>Shift</b>  shield (ground) / air dodge + direction",
+	"<b>Shift+S</b>  spot dodge    <b>Shift+A/D</b>  roll",
+	"<b>Shift+J</b>  grab, then <b>A/D/W/S</b> or <b>J</b> to throw",
+	"",
+	"<b>LEDGE</b>  hang automatically when falling past it",
+	"<b>Space</b>  ledge jump  <b>W</b> / toward  get up  <b>S</b> / away  drop",
+	"",
+	"<b>TECH</b>",
+	"Angled air dodge into the floor  wavedash",
+	"<b>Shift</b> just before landing an aerial  L-cancel",
+	"Hold a direction when hit  DI (bend your launch)",
+	"",
+	"<b>TRAINING</b>",
+	"<b>R</b>  reset dummy    <b>M</b>  switch stage    <b>H</b>  hide",
+	"",
+	"<b>GAMEPAD</b>  stick move, A/Y jump, X attack, B special,",
+	"right stick smash/aerial, bumpers/triggers shield",
+}
+local controls = Instance.new("Frame")
+controls.AnchorPoint = Vector2.new(0, 0.5)
+controls.Position = UDim2.new(0, 16, 0.5, 0)
+controls.Size = UDim2.new(0, 360, 0, #CONTROLS * 15 + 24)
+controls.BackgroundColor3 = Color3.fromRGB(12, 12, 20)
+controls.BackgroundTransparency = 0.3
+controls.Parent = gui
+Instance.new("UICorner").Parent = controls
+label(controls, {
+	Position = UDim2.new(0, 12, 0, 12), Size = UDim2.new(1, -24, 1, -24), Font = Enum.Font.Gotham, TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextStrokeTransparency = 1,
+	RichText = true, LineHeight = 1.05, Text = table.concat(CONTROLS, "\n"),
 })
+
+function Hud.toggleControls()
+	controls.Visible = not controls.Visible
+end
 
 local cards = {}
 

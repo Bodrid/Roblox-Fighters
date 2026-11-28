@@ -30,6 +30,7 @@ local HitEv = remote("Hit") -- client -> server: hit claim; server -> victim: la
 local FxEv = remote("Fx") -- server -> clients: hit / shield / ko effects
 local KoEv = remote("KO") -- client -> server: I got KO'd
 local StageEv = remote("Stage") -- client -> server: switch stage
+local ResetEv = remote("Reset") -- client -> server: reset the training dummy
 remotes.Parent = ReplicatedStorage
 
 local fightersFolder = Instance.new("Folder")
@@ -261,6 +262,17 @@ KoEv.OnServerEvent:Connect(function(plr, x, y)
 		x, y = r.x, r.y
 	end
 	ko(r, x, y)
+end)
+
+local lastReset = 0
+ResetEv.OnServerEvent:Connect(function()
+	local d = fighters.dummy
+	if os.clock() - lastReset < 0.5 then
+		return
+	end
+	lastReset = os.clock()
+	d.percent, d.combo, d.comboDmg, d.comboBy, d.stunUntil = 0, 0, 0, nil, 0
+	Fighter.respawn(d.sim, stage)
 end)
 
 local lastSwitch = 0
