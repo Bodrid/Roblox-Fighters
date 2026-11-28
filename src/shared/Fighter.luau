@@ -15,6 +15,7 @@ local C = {
 	HITSTUN = 0.5,
 	LAUNCH = 0.015, LAUNCH_DECAY = 0.028, DI = math.rad(18),
 	LEDGE_INTANGIBLE = 30, RESPAWN_FRAMES = 60, RESPAWN_INTANGIBLE = 120,
+	GRAB_HOLD = 60, GRAB_DIST = 2.4, -- frames a grab lasts before release; held fighter's distance in front
 }
 Fighter.C = C
 
@@ -75,7 +76,7 @@ function Fighter.hitboxes(f)
 	end
 	for i, hb in m.hitboxes do
 		if f.mframe >= hb.start and f.mframe <= hb.stop then
-			table.insert(out, { idx = i, x = f.x + hb.x * f.facing, y = f.y + hb.y, r = hb.r, dmg = hb.dmg })
+			table.insert(out, { idx = i, x = f.x + hb.x * f.facing, y = f.y + hb.y, r = hb.r, dmg = hb.dmg, grab = hb.grab })
 		end
 	end
 	return out
@@ -113,6 +114,24 @@ function Fighter.applyShieldHit(f, dmg, dir)
 	f.shieldstun = math.floor(dmg * 0.8 + 2)
 	f.lvx = dir * math.min(0.1 + dmg * 0.02, 0.5)
 	f.hitlag = Fighter.hitlag(dmg)
+end
+
+-- Grabber side: a grab hitbox connected. Throw by holding a direction or pressing attack.
+function Fighter.hold(f)
+	f.state, f.timer, f.move = "holding", C.GRAB_HOLD, nil
+end
+
+-- Held side: frozen in front of the grabber (placed each frame with holdAt) until thrown or released.
+function Fighter.applyGrab(f)
+	if f.state == "dead" then
+		return
+	end
+	f.state, f.timer, f.move, f.ledge, f.hitlag = "grabbed", C.GRAB_HOLD, nil, nil, 0
+	f.vx, f.vy, f.lvx, f.lvy = 0, 0, 0, 0
+end
+
+function Fighter.holdAt(f, gx, gy, gfacing)
+	f.x, f.y, f.facing = gx + gfacing * C.GRAB_DIST, gy, -gfacing
 end
 
 local function approach(v, target, rate)
@@ -172,6 +191,9 @@ local function groundActions(f, inp)
 	if inp.jumpPressed then
 		inp.jumpPressed = false
 		f.state, f.timer, f.move = "jumpsquat", C.JUMPSQUAT, nil
+	elseif inp.attackPressed and inp.shield then
+		inp.attackPressed = false
+		startMove(f, "grab")
 	elseif tryAttack(f, inp) then
 		return
 	elseif inp.shield then
@@ -215,6 +237,9 @@ local function shieldStep(f, inp)
 	elseif (inp.specialPressed or inp.heavyPressed) and dirOf(inp) == "up" then
 		f.state = "idle" -- out-of-shield up special / up smash
 		tryAttack(f, inp)
+	elseif inp.attackPressed then
+		inp.attackPressed = false
+		startMove(f, "grab") -- shield + attack
 	elseif inp.downPressed then
 		f.state, f.timer, f.intangible = "spotdodge", 22, 16
 	elseif (inp.sidePressed or 0) ~= 0 then
@@ -449,6 +474,20 @@ function Fighter.step(f, inp, stage)
 	if st == "ledge" then
 		ledgeStep(f, inp)
 		return nil
+	elseif st == "grabbed" then
+		if f.timer <= 0 then
+			f.state, f.grounded = "air", false -- released; falls back onto the floor
+		end
+		return nil
+	elseif st == "holding" then
+		local d = dirOf(inp)
+		if d ~= "neutral" or inp.attackPressed or inp.heavyPressed or inp.specialPressed then
+			inp.attackPressed, inp.heavyPressed, inp.specialPressed = false, false, false
+			local forward = d ~= "side" or (inp.x > 0) == (f.facing > 0)
+			startMove(f, d == "up" and "uthrow" or d == "down" and "dthrow" or forward and "fthrow" or "bthrow")
+		elseif f.timer <= 0 then
+			f.state = "idle"
+		end
 	elseif st == "hitstun" then
 		if f.timer <= 0 then
 			f.state = f.grounded and "idle" or "air"

@@ -182,6 +182,15 @@ StateEv.OnServerEvent:Connect(function(plr, st)
 end)
 
 local function resolveHit(att, tgt, hb)
+	if hb.grab then -- grabs go through shields
+		if tgt.player then
+			HitEv:FireClient(tgt.player, "grab", att.id)
+		else
+			Fighter.applyGrab(tgt.sim)
+			tgt.grabbedBy = att.id
+		end
+		return
+	end
 	local hitlag = Fighter.hitlag(hb.dmg)
 	if tgt.sh then
 		if tgt.player then
@@ -291,6 +300,10 @@ RunService.Heartbeat:Connect(function(dt)
 		frame += 1
 		for _, r in fighters do
 			if r.sim then
+				local g = r.sim.state == "grabbed" and fighters[r.grabbedBy]
+				if g then
+					Fighter.holdAt(r.sim, g.x, g.y, g.f)
+				end
 				local x, y = r.sim.x, r.sim.y
 				if Fighter.step(r.sim, IDLE, stage) == "ko" then
 					ko(r, x, y)

@@ -58,6 +58,7 @@ label(gui, {
 	Text = "A/D move · W/S aim · S tap: fast fall / drop through\n"
 		.. "Space jump (tap = short hop) · J attack · K special (W+K recovers)\n"
 		.. "L smash attack · Shift shield, air dodge (+S spot dodge, +A/D roll)\n"
+		.. "Shift+J grab, then a direction (or J) to throw\n"
 		.. "Shield just before landing an aerial = L-cancel · M switch stage\n"
 		.. "Gamepad: stick, A/Y jump, X attack, B special, right stick smash, bumpers shield",
 })

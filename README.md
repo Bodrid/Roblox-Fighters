@@ -32,6 +32,7 @@ A training dummy is always on stage. Press **M** (or the top-right button) to sw
 | Special (W+K = recovery) | K + direction | B |
 | Smash attack | L + direction | Right stick |
 | Shield / air dodge | Shift | Bumpers / triggers |
+| Grab, then throw (direction, or attack = forward) | Shift + J, then A/D/W/S | Shield + X |
 | Spot dodge / roll | Shield + S / Shield + A/D | |
 | Fast fall / drop through platform | Tap S | Tap down |
 

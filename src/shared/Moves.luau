@@ -73,6 +73,35 @@ return {
 		hitboxes = { { start = 14, stop = 17, x = 0.2, y = -0.4, r = 1.8, dmg = 12, angle = -80, bkb = 20, kbg = 70 } },
 	},
 
+	-- Grab (shield + attack on the ground). A grab hitbox holds the target instead of hitting it.
+	grab = {
+		frames = 30,
+		pose = { RightShoulder = { 90, 0, 0 }, LeftShoulder = { 90, 0, 0 }, Waist = { -15, 0, 0 } },
+		hitboxes = { { start = 6, stop = 8, x = 2.2, y = 2.6, r = 1.6, dmg = 0, grab = true } },
+	},
+	-- Throws (direction or attack while holding). `throw` moves only hit the held fighter; the big hitbox
+	-- sits on them at Fighter.C.GRAB_DIST. Up/down throws are low-growth combo starters.
+	fthrow = {
+		frames = 24, throw = true,
+		pose = { RightShoulder = { 100, 0, 0 }, LeftShoulder = { 100, 0, 0 }, Waist = { -20, 30, 0 } },
+		hitboxes = { { start = 8, stop = 9, x = 2.4, y = 2.5, r = 3, dmg = 8, angle = 40, bkb = 50, kbg = 55 } },
+	},
+	bthrow = {
+		frames = 30, throw = true,
+		pose = { RightShoulder = { 0, 0, 0 }, LeftShoulder = { -60, 0, 0 }, Waist = { 0, 160, 0 } },
+		hitboxes = { { start = 12, stop = 13, x = 2.4, y = 2.5, r = 3, dmg = 10, angle = 140, bkb = 55, kbg = 65 } },
+	},
+	uthrow = {
+		frames = 28, throw = true,
+		pose = { RightShoulder = { 180, 0, 0 }, LeftShoulder = { 180, 0, 0 }, Waist = { 15, 0, 0 } },
+		hitboxes = { { start = 10, stop = 11, x = 2.4, y = 2.5, r = 3, dmg = 6, angle = 90, bkb = 55, kbg = 40 } },
+	},
+	dthrow = {
+		frames = 26, throw = true,
+		pose = { RightShoulder = { 60, 0, 0 }, LeftShoulder = { 60, 0, 0 }, Waist = { -40, 0, 0 } },
+		hitboxes = { { start = 10, stop = 11, x = 2.4, y = 1, r = 3, dmg = 5, angle = 75, bkb = 40, kbg = 35 } },
+	},
+
 	-- Specials. impulse: velocity set on `frame` (steer = x follows the stick, lift = also leaves the ground,
 	-- once = only once per airtime).
 	nspecial = {

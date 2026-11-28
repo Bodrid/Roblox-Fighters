@@ -9,6 +9,7 @@ local UIS = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Fighter = require(Shared.Fighter)
 local Stages = require(Shared.Stages)
+local Moves = require(Shared.Moves)
 local Visuals = require(script.Parent.Visuals)
 local Hud = require(script.Parent.Hud)
 
@@ -139,6 +140,7 @@ end
 local others = {} -- id -> {x, y, rx, ry (rendered), facing, state, move, mframe, intangible, recv}
 local percents = {}
 local lastSnap = 0
+local grabbedBy -- id of whoever is holding me
 
 R.Snapshot.OnClientEvent:Connect(function(frame, list)
 	if frame <= lastSnap then
@@ -170,6 +172,9 @@ R.Hit.OnClientEvent:Connect(function(kind, a, b, c)
 		Fighter.applyHit(me, a, b, c, lastInput.x, lastInput.y)
 	elseif kind == "shield" then
 		Fighter.applyShieldHit(me, a, b)
+	elseif kind == "grab" then
+		Fighter.applyGrab(me)
+		grabbedBy = a
 	end
 end)
 
@@ -190,20 +195,28 @@ R.Fx.OnClientEvent:Connect(function(kind, victimId, attackerId, x, y, kb, hits, 
 	end
 end)
 
+local holding -- id of the fighter I grabbed (throws only hit them)
+
 -- Claim hits from my active hitboxes against what I see on screen; the server validates and resolves.
 local function detectHits()
 	local boxes = Fighter.hitboxes(me)
 	if #boxes == 0 then
 		return
 	end
+	local throw = Moves[me.move].throw
 	for id, o in others do
-		if o.state ~= "dead" and o.intangible == 0 then
+		if o.state ~= "dead" and o.intangible == 0 and (not throw or id == holding) then
 			for _, hb in boxes do
 				local key = id .. ":" .. hb.idx
 				if not me.hits[key] and Fighter.overlaps(hb.x, hb.y, hb.r, o.rx, o.ry) then
 					me.hits[key] = true
-					me.hitlag = Fighter.hitlag(hb.dmg)
 					R.Hit:FireServer(id, me.move, hb.idx, me.seq)
+					if hb.grab then
+						Fighter.hold(me)
+						holding = id
+						return -- one fighter per grab
+					end
+					me.hitlag = Fighter.hitlag(hb.dmg)
 					break
 				end
 			end
@@ -221,6 +234,10 @@ RunService:BindToRenderStep("Fighter", Enum.RenderPriority.Camera.Value + 1, fun
 		acc -= STEP
 		frame += 1
 		local inp = readInput()
+		local grabber = me.state == "grabbed" and others[grabbedBy]
+		if grabber then
+			Fighter.holdAt(me, grabber.x, grabber.y, grabber.facing)
+		end
 		if Fighter.step(me, inp, stage) == "ko" then
 			R.KO:FireServer(me.x, me.y)
 		end

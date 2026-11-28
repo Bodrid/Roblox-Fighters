@@ -92,4 +92,18 @@ Fighter.step(p, { x = 0, y = -1, downPressed = true }, arena)
 run(p, arena, 30)
 assert(p.y < 9, "down tap should drop through the platform")
 
+-- shield + attack grabs; holding up throws upward; the held fighter is released after GRAB_HOLD
+local a = settled()
+Fighter.step(a, { x = 0, y = 0, shield = true, attackPressed = true }, stage)
+assert(a.move == "grab", "shield + attack should grab")
+Fighter.hold(a)
+Fighter.step(a, { x = 0, y = 1 }, stage)
+assert(a.move == "uthrow", "up while holding should up throw, got " .. tostring(a.move))
+local held = settled()
+Fighter.applyGrab(held)
+Fighter.holdAt(held, a.x, a.y, a.facing)
+assert(held.x == a.x + a.facing * Fighter.C.GRAB_DIST and held.facing == -a.facing, "held fighter sits in front, facing the grabber")
+run(held, stage, Fighter.C.GRAB_HOLD)
+assert(held.state ~= "grabbed", "grab should release after GRAB_HOLD frames")
+
 print("[Fighter tests] all passed")

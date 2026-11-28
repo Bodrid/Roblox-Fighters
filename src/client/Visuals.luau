@@ -27,7 +27,8 @@ local POSES = {
 	helpless = { Root = { -15, 0, 0 }, RightShoulder = { 0, 0, 60 }, LeftShoulder = { 0, 0, -60 }, RightKnee = { -40, 0, 0 } },
 	ledge = { RightShoulder = { 170, 0, 0 }, LeftShoulder = { 170, 0, 0 }, RightHip = { 20, 0, 0 }, LeftKnee = { -30, 0, 0 } },
 }
-local POSE_OF = { jumpsquat = "crouch", landing = "crouch", shield = "crouch", spotdodge = "crouch", roll = "crouch", airdodge = "air" }
+POSES.holding = { RightShoulder = { 90, 0, 0 }, LeftShoulder = { 90, 0, 0 }, RightElbow = { 30, 0, 0 }, LeftElbow = { 30, 0, 0 } }
+local POSE_OF = { grabbed = "hitstun", jumpsquat = "crouch", landing = "crouch", shield = "crouch", spotdodge = "crouch", roll = "crouch", airdodge = "air" }
 
 local fx = Instance.new("Folder")
 fx.Name = "Fx"
